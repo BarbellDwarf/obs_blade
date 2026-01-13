@@ -18,10 +18,9 @@ enum EventType {
   ProfileListChanged,
 
   /// Note: This event is not fired when the scenes are reordered
+  /// WARNING: This event name may be legacy v4.x - needs verification
+  /// v5.x should use SceneCreated, SceneRemoved, SceneNameChanged instead
   ScenesChanged,
-
-  /// Indicates a scene change
-  SwitchScenes,
 
   /// A scene transition has started.
   SceneTransitionStarted,
