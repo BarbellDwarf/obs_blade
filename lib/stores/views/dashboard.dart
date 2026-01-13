@@ -785,7 +785,9 @@ abstract class _DashboardStore with Store {
             (input) => input.inputName == inputVolumeChangedEvent.inputName)
           ..inputVolumeMul = inputVolumeChangedEvent.inputVolumeMul
           ..inputVolumeDb = inputVolumeChangedEvent.inputVolumeDb;
-        this.allInputs = this.allInputs;
+        
+        // Create a new ObservableList to trigger MobX reactivity
+        this.allInputs = ObservableList.of(this.allInputs);
 
         break;
       case EventType.InputVolumeMeters:
@@ -801,7 +803,8 @@ abstract class _DashboardStore with Store {
           } catch (e) {}
         }
 
-        this.allInputs = this.allInputs;
+        // Create a new ObservableList to trigger MobX reactivity
+        this.allInputs = ObservableList.of(this.allInputs);
 
         break;
       case EventType.InputMuteStateChanged:
