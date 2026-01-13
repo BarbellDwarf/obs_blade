@@ -86,6 +86,55 @@ flutter run
 
 How to select the device you want the app to build on and how to run this project with your IDE instead of the CLI, refer to the install guide at the beginning.
 
+## Troubleshooting
+
+### Connection Issues
+
+**Cannot connect to OBS:**
+- Ensure you're on OBS Studio 28.0+ or have obs-websocket 5.x plugin installed
+- Verify OBS WebSocket server is running (Tools → obs-websocket Settings → Enable WebSocket server)
+- Check that your device and OBS are on the same network
+- Confirm the correct port (default: 4455) is being used
+- If using authentication, verify the password is correct
+
+**Connection drops frequently:**
+- Check your network stability
+- Disable any VPN or firewall that might interfere
+- Try connecting via IP address instead of hostname
+- Enable "Unlimited Reconnects" in app settings
+
+### Audio Level Issues
+
+**Audio levels not updating in real-time:**
+- This issue has been fixed in recent versions
+- Ensure you're using the latest version of OBS Blade
+- Restart both OBS Studio and the app
+- Check that audio sources are active in OBS
+
+### Scene and Source Issues
+
+**Scenes or sources not appearing:**
+- Wait a few seconds after connection for initial data to load
+- Try switching scene collections and switching back
+- Verify the items exist in OBS Studio
+
+### Performance Issues
+
+**App is slow or laggy:**
+- High-volume events (like audio level meters) can impact performance on older devices
+- Close other apps running in the background
+- Restart the app if it has been running for extended periods
+
+### OBS Version Compatibility
+
+| OBS Version | WebSocket Version | Status |
+|-------------|-------------------|--------|
+| 28.0+ | 5.x (built-in) | ✅ Fully supported |
+| 27.2+ | 5.x (plugin) | ✅ Fully supported |
+| <27.0 | 4.x or 5.x | ⚠️ May work, but untested |
+
+For more help, please open an issue on GitHub or contact: contact@kounex.com
+
 ## Support me!
 
 I love developing free, high quality applications accessible for everyone, no need for In-App purchases or Ads. No one wants that. It takes a lot of time creating and maintaining my work - if you like using them and want me to continue working on them please consider supporting me!

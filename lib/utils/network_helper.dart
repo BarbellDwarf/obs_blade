@@ -16,6 +16,25 @@ import '../types/enums/request_type.dart';
 import '../types/exceptions/network.dart';
 import 'general_helper.dart';
 
+/// NetworkHelper - OBS WebSocket v5.x Protocol Implementation
+///
+/// This class handles communication with OBS Studio using the obs-websocket 5.x protocol.
+/// 
+/// Key v5.x Protocol Features:
+/// - Default port: 4455 (changed from 4444 in v4.x)
+/// - OpCode-based message format (Hello, Identify, Request, Response, Event, etc.)
+/// - SHA256+Base64 authentication (always enabled in OBS 28.0+)
+/// - Event subscription via bitmask (high-volume events must be explicitly subscribed)
+/// - Batch requests with execution types (SerialRealtime, SerialFrame, Parallel)
+/// - "Input" terminology instead of "Source" for audio/video inputs
+///
+/// Compatible with:
+/// - OBS Studio 28.0+: obs-websocket 5.x built-in ✅
+/// - OBS Studio 27.x: obs-websocket 5.x plugin ✅
+///
+/// For protocol documentation, see:
+/// https://github.com/obsproject/obs-websocket/blob/master/docs/generated/protocol.md
+
 /// Class which represents the result of a connection scan. Scans will create
 /// [Connection] objects which will be wrapped with this class to also include
 /// an optional error to handle after receiving the results
