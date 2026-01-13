@@ -17,13 +17,21 @@ class AudioSlider extends StatelessWidget {
     required this.input,
   }) : super(key: key);
 
-  double _transformMulToLevel(double mul) {
-    double level = 0.33 * (log(mul) / log(10)) + 1;
-    return level < 0
-        ? 0
-        : level > 1
-            ? 1
-            : level;
+  /// Converts multiplier value to cubic fader position (0-1).
+  /// OBS uses cubic fader: mul = position³, so position = mul^(1/3)
+  /// This is used for both audio level visualization and volume slider.
+  double _mulToCubicPosition(double mul) {
+    if (mul <= 0) return 0;
+    if (mul >= 1.0) return 1.0;
+    return pow(mul, 1.0 / 3.0).toDouble();
+  }
+
+  /// Transforms slider position (0-1) to volume multiplier (0-1).
+  /// OBS uses cubic fader: mul = slider³
+  double _sliderPositionToMul(double position) {
+    if (position <= 0) return 0;
+    if (position >= 1.0) return 1.0;
+    return pow(position, 3.0).toDouble();
   }
 
   @override
@@ -58,7 +66,7 @@ class AudioSlider extends StatelessWidget {
                       duration: const Duration(milliseconds: 50),
                       height: 4,
                       width: constraints.maxWidth *
-                          _transformMulToLevel(
+                          _mulToCubicPosition(
                               this.input.inputLevelsMul!.first.current!),
                       color: Theme.of(context).colorScheme.primary,
                     ),
@@ -68,7 +76,7 @@ class AudioSlider extends StatelessWidget {
                     AnimatedPositioned(
                       duration: const Duration(milliseconds: 200),
                       left: constraints.maxWidth *
-                          _transformMulToLevel(
+                          _mulToCubicPosition(
                               this.input.inputLevelsMul!.first.average!),
                       child: Container(
                         height: 4,
@@ -103,14 +111,14 @@ class AudioSlider extends StatelessWidget {
                 child: Slider(
                   min: 0.0,
                   max: 1.0,
-                  value: (this.input.inputVolumeMul ?? 0.0),
+                  value: _mulToCubicPosition(this.input.inputVolumeMul ?? 0.0),
                   activeColor:
                       Theme.of(context).buttonTheme.colorScheme!.secondary,
-                  onChanged: (volume) => NetworkHelper.makeRequest(
+                  onChanged: (sliderPosition) => NetworkHelper.makeRequest(
                       networkStore.activeSession!.socket,
                       RequestType.SetInputVolume, {
                     'inputName': this.input.inputName,
-                    'inputVolumeMul': volume,
+                    'inputVolumeMul': _sliderPositionToMul(sliderPosition),
                   }),
                 ),
               ),
@@ -119,9 +127,7 @@ class AudioSlider extends StatelessWidget {
                 padding: const EdgeInsets.only(right: 12.0),
                 alignment: Alignment.center,
                 child: Text(
-                    ((((this.input.inputVolumeMul ?? 0.0) * 100).toInt()) / 100)
-                        .toString()
-                        .padRight(4, '0')),
+                    '${(_mulToCubicPosition(this.input.inputVolumeMul ?? 0.0) * 100).toInt()}%'),
               ),
             ],
           ),
