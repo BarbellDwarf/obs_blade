@@ -17,9 +17,9 @@ enum EventType {
   /// The profile list has changed.
   ProfileListChanged,
 
+  /// TODO: Verify if ScenesChanged is a valid v5.x event or should be replaced with
+  /// SceneCreated, SceneRemoved, SceneNameChanged events. This may be legacy v4.x.
   /// Note: This event is not fired when the scenes are reordered
-  /// WARNING: This event name may be legacy v4.x - needs verification
-  /// v5.x should use SceneCreated, SceneRemoved, SceneNameChanged instead
   ScenesChanged,
 
   /// A scene transition has started.

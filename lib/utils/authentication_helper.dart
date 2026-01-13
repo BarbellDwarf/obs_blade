@@ -34,13 +34,21 @@ class AuthenticationHelper {
             /// 
             /// Value: 67583 = 2047 (all standard events) + 65536 (InputVolumeMeters)
             /// 
-            /// Standard event categories (bits 0-10, value 2047):
-            /// - General (1), Config (2), Scenes (4), Inputs (8), Transitions (16)
-            /// - Filters (32), Outputs (64), SceneItems (128), MediaInputs (256)
-            /// - Vendors (512), UI (1024)
+            /// Standard event categories (bits 0-10, sum to 2047):
+            /// - Bit 0 (2^0 = 1): General
+            /// - Bit 1 (2^1 = 2): Config
+            /// - Bit 2 (2^2 = 4): Scenes
+            /// - Bit 3 (2^3 = 8): Inputs
+            /// - Bit 4 (2^4 = 16): Transitions
+            /// - Bit 5 (2^5 = 32): Filters
+            /// - Bit 6 (2^6 = 64): Outputs
+            /// - Bit 7 (2^7 = 128): SceneItems
+            /// - Bit 8 (2^8 = 256): MediaInputs
+            /// - Bit 9 (2^9 = 512): Vendors
+            /// - Bit 10 (2^10 = 1024): UI
             /// 
             /// High-volume events (explicitly included):
-            /// - InputVolumeMeters (bit 16, value 65536): Volume levels every 50ms
+            /// - Bit 16 (2^16 = 65536): InputVolumeMeters - Volume levels every 50ms
             /// 
             /// Note: High-volume events are NOT included in the standard 2047 value
             /// and must be explicitly added to receive real-time audio level updates.
