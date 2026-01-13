@@ -210,6 +210,7 @@ abstract class _DashboardStore with Store {
 
   Timer? _checkConnectionTimer;
   Timer? _getStatsTimer;
+  StreamSubscription? _eventStreamSubscription;
 
   String _previewFileFormat = 'jpeg';
 
@@ -310,7 +311,10 @@ abstract class _DashboardStore with Store {
   }
 
   void handleStream() {
-    GetIt.instance<NetworkStore>().watchOBSStream().listen((message) {
+    // Cancel any existing subscription to prevent multiple listeners
+    _eventStreamSubscription?.cancel();
+    
+    _eventStreamSubscription = GetIt.instance<NetworkStore>().watchOBSStream().listen((message) {
       try {
         if (_handleRequestsEvents ||
             (message is BaseEvent &&
@@ -470,6 +474,7 @@ abstract class _DashboardStore with Store {
   void stopTimers() {
     _getStatsTimer?.cancel();
     _checkConnectionTimer?.cancel();
+    _eventStreamSubscription?.cancel();
   }
 
   @action
