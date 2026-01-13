@@ -30,7 +30,21 @@ class AuthenticationHelper {
             'rpcVersion': 1,
             'authentication': AuthenticationHelper._getAuthRequestContent(
                 activeSession.connection),
-            'eventSubscriptions': 131071
+            /// Event subscription bitmask for obs-websocket v5.x
+            /// 
+            /// Value: 67583 = 2047 (all standard events) + 65536 (InputVolumeMeters)
+            /// 
+            /// Standard event categories (bits 0-10, value 2047):
+            /// - General (1), Config (2), Scenes (4), Inputs (8), Transitions (16)
+            /// - Filters (32), Outputs (64), SceneItems (128), MediaInputs (256)
+            /// - Vendors (512), UI (1024)
+            /// 
+            /// High-volume events (explicitly included):
+            /// - InputVolumeMeters (bit 16, value 65536): Volume levels every 50ms
+            /// 
+            /// Note: High-volume events are NOT included in the standard 2047 value
+            /// and must be explicitly added to receive real-time audio level updates.
+            'eventSubscriptions': 67583
           }
         },
       ),
