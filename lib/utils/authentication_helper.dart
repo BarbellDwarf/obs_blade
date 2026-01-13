@@ -22,6 +22,10 @@ class AuthenticationHelper {
   }
 
   static void identify(Session activeSession) {
+    // Calculate subscription including InputVolumeMeters (1 << 16 = 65536)
+    // Original 131071 + InputVolumeMeters = 131071 | 65536
+    int eventSubscriptions = 131071 | 65536;
+    
     activeSession.socket.sink.add(
       jsonEncode(
         {
@@ -30,7 +34,7 @@ class AuthenticationHelper {
             'rpcVersion': 1,
             'authentication': AuthenticationHelper._getAuthRequestContent(
                 activeSession.connection),
-            'eventSubscriptions': 131071
+            'eventSubscriptions': eventSubscriptions
           }
         },
       ),

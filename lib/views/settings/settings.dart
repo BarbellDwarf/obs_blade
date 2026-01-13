@@ -4,7 +4,7 @@ import 'package:get_it/get_it.dart';
 import 'package:obs_blade/shared/dialogs/info.dart';
 import 'package:obs_blade/views/settings/widgets/support_dialog/blacksmith_content/blacksmith_not_available_dialog.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:wakelock/wakelock.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../shared/general/custom_sliver_list.dart';
 import '../../shared/general/hive_builder.dart';
@@ -61,10 +61,10 @@ class SettingsView extends StatelessWidget {
                             if (GetIt.instance<TabsStore>()
                                     .activeRoutePerNavigator[Tabs.Home] ==
                                 HomeTabRoutingKeys.Dashboard.route) {
-                              Wakelock.enable();
+                              WakelockPlus.enable();
                             }
                           } else {
-                            Wakelock.disable();
+                            WakelockPlus.disable();
                           }
                         },
                       ),

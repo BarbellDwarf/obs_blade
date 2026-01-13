@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:cross_file/cross_file.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:get_it/get_it.dart';
@@ -81,7 +82,7 @@ class LogDetailView extends StatelessWidget {
 
     if (logFile != null) {
       try {
-        await Share.shareFiles([logFile.path], subject: 'OBS Blade Log');
+        await Share.shareXFiles([XFile(logFile.path)], subject: 'OBS Blade Log');
       } catch (e) {
         GeneralHelper.advLog(
           'Unable to share log file!\n$e',

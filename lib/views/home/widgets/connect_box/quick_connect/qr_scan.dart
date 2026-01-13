@@ -1,12 +1,12 @@
 import 'dart:io';
 
 import 'package:flutter/cupertino.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:obs_blade/shared/dialogs/info.dart';
 import 'package:obs_blade/shared/general/question_mark_tooltip.dart';
 import 'package:obs_blade/shared/overlay/base_progress_indicator.dart';
 import 'package:obs_blade/shared/overlay/base_result.dart';
 import 'package:obs_blade/utils/modal_handler.dart';
-import 'package:qr_code_scanner/qr_code_scanner.dart';
 
 import '../../../../../models/connection.dart';
 import '../../../../../shared/general/themed/cupertino_button.dart';
@@ -20,43 +20,36 @@ class QRScan extends StatefulWidget {
 }
 
 class _QRScanState extends State<QRScan> {
-  final GlobalKey _key = GlobalKey();
-
-  QRViewController? _controller;
+  final MobileScannerController _controller = MobileScannerController();
   bool? _qrScanState;
 
   bool _scanLocked = false;
 
-  bool _permission = false;
-
   @override
-  void reassemble() {
-    super.reassemble();
-    if (Platform.isAndroid) {
-      _controller!.pauseCamera();
-    } else if (Platform.isIOS) {
-      _controller!.resumeCamera();
-    }
+  void initState() {
+    super.initState();
+    _controller.start();
   }
 
   @override
   void dispose() {
-    _controller?.dispose();
+    _controller.dispose();
     super.dispose();
   }
 
-  void _handleScanData(Barcode scanData) {
-    if (!_scanLocked && _qrScanState == null || !_qrScanState!) {
-      bool result = scanData.code!.contains('obsws://');
-      if (result != _qrScanState) {
-        setState(() {
-          if (scanData.code != null) {
+  void _handleScanData(BarcodeCapture capture) {
+    if (!_scanLocked && (_qrScanState == null || !_qrScanState!)) {
+      final String? code = capture.barcodes.first.displayValue;
+      if (code != null) {
+        bool result = code.contains('obsws://');
+        if (result != _qrScanState) {
+          setState(() {
             _qrScanState = result;
             if (_qrScanState!) {
               _scanLocked = true;
               Future.delayed(const Duration(seconds: 1), () {
                 Navigator.of(context).pop(
-                  _connectionFromQR(scanData.code!),
+                  _connectionFromQR(code),
                 );
               });
             } else {
@@ -69,10 +62,8 @@ class _QRScanState extends State<QRScan> {
                 },
               );
             }
-          } else {
-            _qrScanState = null;
-          }
-        });
+          });
+        }
       }
     }
   }
@@ -121,34 +112,9 @@ class _QRScanState extends State<QRScan> {
                 BaseProgressIndicator(
                   text: 'Initialising camera...',
                 ),
-                QRView(
-                  key: _key,
-                  overlay: QrScannerOverlayShape(
-                    borderRadius: 0,
-                  ),
-                  formatsAllowed: const [BarcodeFormat.qrcode],
-                  onQRViewCreated: (controller) {
-                    setState(() => _controller = controller);
-                    _controller!.scannedDataStream.listen(
-                      (scanData) {
-                        _handleScanData(scanData);
-                      },
-                    );
-                  },
-                  onPermissionSet: (_, permission) {
-                    if (!permission) {
-                      ModalHandler.showBaseDialog(
-                        context: context,
-                        dialogWidget: InfoDialog(
-                          body:
-                              'OBS Blade has no permission to use your camera. This feature does not work without using the camera, since we will scan a QR code provided by the WebSocket plugin.\n\nIf you change your mind and want to use this feature, go to:\n\niOS Settings -> OBS Blade (scroll way down) -> Toggle camera on',
-                          onPressed: (_) => Navigator.of(context).pop(),
-                        ),
-                      );
-                    } else {
-                      setState(() => _permission = permission);
-                    }
-                  },
+                MobileScanner(
+                  controller: _controller,
+                  onDetect: _handleScanData,
                 ),
               ],
             ),
@@ -156,23 +122,21 @@ class _QRScanState extends State<QRScan> {
           SafeArea(
             child: SizedBox(
               height: MediaQuery.of(context).size.height / 5,
-              child: _controller != null && _permission
-                  ? _qrScanState == null
-                      ? BaseProgressIndicator(
-                          text: 'Waiting for QR code...',
+              child: _qrScanState == null
+                  ? BaseProgressIndicator(
+                      text: 'Waiting for QR code...',
+                    )
+                  : _qrScanState!
+                      ? const BaseResult(
+                          icon: BaseResultIcon.Positive,
+                          iconColor: CupertinoColors.activeGreen,
+                          text: 'Quick connect QR code found!',
                         )
-                      : _qrScanState!
-                          ? const BaseResult(
-                              icon: BaseResultIcon.Positive,
-                              iconColor: CupertinoColors.activeGreen,
-                              text: 'Quick connect QR code found!',
-                            )
-                          : const BaseResult(
-                              icon: BaseResultIcon.Negative,
-                              iconColor: CupertinoColors.destructiveRed,
-                              text: 'Wrong QR code!',
-                            )
-                  : const SizedBox(),
+                      : const BaseResult(
+                          icon: BaseResultIcon.Negative,
+                          iconColor: CupertinoColors.destructiveRed,
+                          text: 'Wrong QR code!',
+                        ),
             ),
           ),
         ],

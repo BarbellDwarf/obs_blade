@@ -26,9 +26,24 @@ class AudioSlider extends StatelessWidget {
             : level;
   }
 
+  // OBS fader range is roughly -60 dB to +26 dB. Default to 0 dB when unknown.
+  static const double _dbMin = -60.0;
+  static const double _dbMax = 26.0;
+
+  double _currentDb() {
+    if (input.inputVolumeDb != null) return input.inputVolumeDb!;
+    final mul = input.inputVolumeMul;
+    if (mul == null || mul <= 0) return 0.0;
+    return 20 * log(mul) / ln10;
+  }
+
+  double _clampDb(double db) => db.clamp(_dbMin, _dbMax);
+
   @override
   Widget build(BuildContext context) {
     NetworkStore networkStore = GetIt.instance<NetworkStore>();
+
+    final dbValue = _clampDb(_currentDb());
 
     return Padding(
       padding: const EdgeInsets.only(left: 12.0, right: 12.0),
@@ -101,16 +116,16 @@ class AudioSlider extends StatelessWidget {
               ),
               Expanded(
                 child: Slider(
-                  min: 0.0,
-                  max: 1.0,
-                  value: (this.input.inputVolumeMul ?? 0.0),
+                  min: _dbMin,
+                  max: _dbMax,
+                  value: dbValue,
                   activeColor:
                       Theme.of(context).buttonTheme.colorScheme!.secondary,
-                  onChanged: (volume) => NetworkHelper.makeRequest(
+                  onChanged: (db) => NetworkHelper.makeRequest(
                       networkStore.activeSession!.socket,
                       RequestType.SetInputVolume, {
                     'inputName': this.input.inputName,
-                    'inputVolumeMul': volume,
+                    'inputVolumeDb': db,
                   }),
                 ),
               ),
@@ -118,10 +133,7 @@ class AudioSlider extends StatelessWidget {
                 width: 48.0,
                 padding: const EdgeInsets.only(right: 12.0),
                 alignment: Alignment.center,
-                child: Text(
-                    ((((this.input.inputVolumeMul ?? 0.0) * 100).toInt()) / 100)
-                        .toString()
-                        .padRight(4, '0')),
+                child: Text('${dbValue.toStringAsFixed(1)} dB'),
               ),
             ],
           ),

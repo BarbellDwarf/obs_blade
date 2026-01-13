@@ -151,7 +151,6 @@ class StatsChart extends StatelessWidget {
               ),
               lineTouchData: LineTouchData(
                 touchTooltipData: LineTouchTooltipData(
-                  tooltipBgColor: Theme.of(context).cardColor,
                   getTooltipItems: (touchedSpots) => touchedSpots
                       .map(
                         (touchSpot) => LineTooltipItem(

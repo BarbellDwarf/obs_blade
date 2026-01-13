@@ -785,7 +785,8 @@ abstract class _DashboardStore with Store {
             (input) => input.inputName == inputVolumeChangedEvent.inputName)
           ..inputVolumeMul = inputVolumeChangedEvent.inputVolumeMul
           ..inputVolumeDb = inputVolumeChangedEvent.inputVolumeDb;
-        this.allInputs = this.allInputs;
+        // Recreate list so MobX observers react to inner object changes
+        this.allInputs = ObservableList.of(this.allInputs);
 
         break;
       case EventType.InputVolumeMeters:
@@ -801,7 +802,8 @@ abstract class _DashboardStore with Store {
           } catch (e) {}
         }
 
-        this.allInputs = this.allInputs;
+        // Recreate list so MobX observers react to inner object changes
+        this.allInputs = ObservableList.of(this.allInputs);
 
         break;
       case EventType.InputMuteStateChanged:
@@ -813,7 +815,8 @@ abstract class _DashboardStore with Store {
             .firstWhere((input) =>
                 input.inputName == inputMuteStateChangedEvent.inputName)
             .inputMuted = inputMuteStateChangedEvent.inputMuted;
-        this.allInputs = this.allInputs;
+        // Recreate list so MobX observers react to inner object changes
+        this.allInputs = ObservableList.of(this.allInputs);
 
         break;
       case EventType.SceneItemEnableStateChanged:
